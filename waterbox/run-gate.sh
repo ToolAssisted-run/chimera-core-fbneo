@@ -265,6 +265,17 @@ PY
 		else
 			report FAIL "$sys: runs 1600 frames in the engine" "see build/gate/$sys.engine"
 		fi
+		# a Turbo seek runs frames without drawing them and stores states on
+		# the way: each must be the same bytes as a state stored after the
+		# same frames drawn (Chimera's turbo states check)
+		# shellcheck disable=SC2086
+		crun_game "$pkg" "$setdir/$set_" "$work/$sys.movie" --settings "{\"machine\":\"$machine\"}" $fw \
+			--check-turbo-states 300,600,900 > "$work/$sys.turbo" 2>&1 && turbo_rc=0 || turbo_rc=$?
+		if [ "$turbo_rc" = 0 ] && [ "$(grep -c ': the same' "$work/$sys.turbo")" = 3 ]; then
+			report PASS "$sys: a state stored drawn or not is the same" "frames 300, 600 and 900 (Turbo seek)"
+		else
+			report FAIL "$sys: a state stored drawn or not is the same" "$(grep -m1 -A1 'differs\|rror' "$work/$sys.turbo" | tr '\n' ' ' | cut -c1-120)"
+		fi
 	else
 		report SKIP "$sys: runs in the engine" "no chimera-run or package"
 	fi

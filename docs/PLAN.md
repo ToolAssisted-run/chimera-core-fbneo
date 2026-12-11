@@ -206,3 +206,19 @@ another name never fired, so those controls shipped unbound on the keyboard.
 Checked on a virtual display: with 1, Return, left Shift and Up held, Chimera reports
 Number1, Enter, Shift and Up. Left and right names stay beside the merged one,
 for a setup with the merging off.
+
+## 2026-12-11: the test script runs Chimera's turbo states check
+
+Chimera's Turbo seek runs frames without drawing them
+(`SetRenderingEnabled(0)`) and stores states on the way. Such a state must
+be the same bytes as one stored after the same frames drawn, or TAStudio's
+state history check reports it as bad. The owner decided that every core's
+test script checks this (user-decided, 2026-12-10). This core already
+passes: `SetRenderingEnabled` is ignored and FBNeo draws every frame, so a
+state never holds a drawing switch or an older picture.
+
+`run-gate.sh` now runs `chimera-run --check-turbo-states 300,600,900` on
+each game's engine project (in CI, Frog Feast) and fails when a frame
+differs. Frog Feast passes at all three frames (1,386,872-byte states, about
+5 s for the check's four runs). With a drawing switch put in state memory on
+purpose, the test failed and named it.
